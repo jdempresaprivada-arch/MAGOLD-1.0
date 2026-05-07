@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGOLD - Gestão de Vendas</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #996515;
+            --diamond: #e5e5e5;
+            --black: #1a1a1a;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--black);
+            color: var(--diamond);
+            margin: 0;
+            padding-bottom: 60px;
+        }
+
+        /* Header e Relógio */
+        header {
+            background: linear-gradient(145deg, var(--dark-gold), var(--gold));
+            color: var(--black);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        #clock {
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        h1 { margin: 5px 0; font-size: 1.5em; text-transform: uppercase; }
+
+        /* Container Principal */
+        .container { padding: 15px; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Formulários */
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid var(--gold);
+            background: #222;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: linear-gradient(to right, var(--gold), var(--dark-gold));
+            color: var(--black);
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* Estilo Jóias e Clientes */
+        .item-list {
+            border-bottom: 1px solid #333;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .img-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            object-fit: cover;
+            border: 1px solid var(--gold);
+        }
+
+        /* Menu de Navegação */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--black);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--gold);
+        }
+
+        nav span {
+            color: var(--gold);
+            font-size: 0.8em;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div id="clock">00/00/0000 - 00:00:00</div>
+    <h1>MAGOLD 💎</h1>
+</header>
+
+<div class="container">
+    
+    <section id="sec-clientes" class="content">
+        <div class="card">
+            <h3>Novo Cliente</h3>
+            <input type="hidden" id="client-id">
+            <input type="text" id="c-nome" placeholder="Nome Completo">
+            <input type="text" id="c-end" placeholder="Endereço">
+            <input type="tel" id="c-tel" placeholder="Telefone (ex: 5511999999999)">
+            <input type="text" id="c-cpf" placeholder="CPF">
+            <input type="number" id="c-compra" placeholder="Valor da Compra">
+            <input type="number" id="c-devedor" placeholder="Valor Devedor">
+            <input type="number" id="c-desc" placeholder="Desconto (%)">
+            <button onclick="salvarCliente()">Gravar Cliente</button>
+        </div>
+        <h3>Clientes Cadastrados</h3>
+        <div id="lista-clientes"></div>
+    </section>
+
+    <section id="sec-joias" class="content hidden">
+        <div class="card">
+            <h3>Nova Joia</h3>
+            <input type="text" id="j-nome" placeholder="Nome da Joia">
+            <input type="number" id="j-valor" placeholder="Preço Base">
+            <input type="number" id="j-desc" placeholder="Desconto Máximo (%)">
+            <input type="file" id="j-img" accept="image/*">
+            <button onclick="salvarJoia()">Adicionar ao Estoque</button>
+        </div>
+        <h3>Estoque de Luxo</h3>
+        <div id="lista-joias"></div>
+    </section>
+
+    <section id="sec-config" class="content hidden">
+        <div class="card">
+            <h3>Configurações do Sistema</h3>
+            <p>Gerencie seus dados e exclusões em massa.</p>
+            <button style="background: #a00; color: white;" onclick="limparTudo()">Limpar Todo o Banco de Dados</button>
+        </div>
+    </section>
+</div>
+
+<nav>
+    <span onclick="showSec('sec-clientes')">👤<br>Clientes</span>
+    <span onclick="showSec('sec-joias')">💍<br>Joias</span>
+    <span onclick="showSec('sec-config')">⚙️<br>Ajustes</span>
+</nav>
+
+<script>
+    // --- RELÓGIO FUNCIONAL ---
+    function updateClock() {
+        const now = new Date();
+        const string = now.toLocaleDateString() + ' - ' + now.toLocaleTimeString();
+        document.getElementById('clock').innerText = string;
+    }
+    setInterval(updateClock, 1000);
+
+    // --- NAVEGAÇÃO ---
+    function showSec(id) {
+        document.querySelectorAll('.content').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    // --- LÓGICA DE CLIENTES ---
+    let clientes = JSON.parse(localStorage.getItem('magold_clientes')) || [];
+
+    function salvarCliente() {
+        const id = document.getElementById('client-id').value;
+        const novo = {
+            id: id || Date.now(),
+            nome: document.getElementById('c-nome').value,
+            end: document.getElementById('c-end').value,
+            tel: document.getElementById('c-tel').value,
+            cpf: document.getElementById('c-cpf').value,
+            compra: document.getElementById('c-compra').value,
+            devedor: document.getElementById('c-devedor').value,
+            desc: document.getElementById('c-desc').value
+        };
+
+        if(id) {
+            const index = clientes.findIndex(c => c.id == id);
+            clientes[index] = novo;
+        } else {
+            clientes.push(novo);
+        }
+
+        localStorage.setItem('magold_clientes', JSON.stringify(clientes));
+        limparCamposCliente();
+        renderClientes();
+    }
+
+    function renderClientes() {
+        const div = document.getElementById('lista-clientes');
+        div.innerHTML = '';
+        clientes.forEach(c => {
+            div.innerHTML += `
+                <div class="item-list">
+                    <div>
+                        <strong>${c.nome}</strong><br>
+                        Saldo: R$ ${c.devedor} | Desc: ${c.desc}%
+                    </div>
+                    <div>
+                        <button style="width:auto; padding:5px; margin:2px" onclick="editCliente(${c.id})">📝</button>
+                        <button style="width:auto; padding:5px; margin:2px" onclick="zap('${c.tel}', '${c.nome}')">📱</button>
+                        <button style="width:auto; padding:5px; margin:2px; background:red" onclick="excluirCliente(${c.id})">❌</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function zap(tel, nome) {
+        const msg = encodeURIComponent(`Olá ${nome}, estamos entrando em contato da MAGOLD Jóias.`);
+        window.open(`https://wa.me/${tel}?text=${msg}`);
+    }
+
+    function editCliente(id) {
+        const c = clientes.find(x => x.id == id);
+        document.getElementById('client-id').value = c.id;
+        document.getElementById('c-nome').value = c.nome;
+        document.getElementById('c-end').value = c.end;
+        document.getElementById('c-tel').value = c.tel;
+        document.getElementById('c-cpf').value = c.cpf;
+        document.getElementById('c-compra').value = c.compra;
+        document.getElementById('c-devedor').value = c.devedor;
+        document.getElementById('c-desc').value = c.desc;
+        window.scrollTo(0,0);
+    }
+
+    function excluirCliente(id) {
+        clientes = clientes.filter(c => c.id != id);
+        localStorage.setItem('magold_clientes', JSON.stringify(clientes));
+        renderClientes();
+    }
+
+    function limparCamposCliente() {
+        document.querySelectorAll('#sec-clientes input').forEach(i => i.value = '');
+    }
+
+    // --- LÓGICA DE JÓIAS ---
+    let joias = JSON.parse(localStorage.getItem('magold_joias')) || [];
+
+    function salvarJoia() {
+        const file = document.getElementById('j-img').files[0];
+        const reader = new FileReader();
+
+        reader.onloadend = function() {
+            const novaJoia = {
+                id: Date.now(),
+                nome: document.getElementById('j-nome').value,
+                valor: document.getElementById('j-valor').value,
+                desc: document.getElementById('j-desc').value,
+                img: reader.result || ''
+            };
+            joias.push(novaJoia);
+            localStorage.setItem('magold_joias', JSON.stringify(joias));
+            renderJoias();
+        }
+
+        if(file) reader.readAsDataURL(file);
+        else reader.onloadend();
+    }
+
+    function renderJoias() {
+        const div = document.getElementById('lista-joias');
+        div.innerHTML = '';
+        joias.forEach(j => {
+            div.innerHTML += `
+                <div class="item-list">
+                    <img src="${j.img}" class="img-preview" alt="joia">
+                    <div style="flex-grow:1; margin-left:10px">
+                        <strong>${j.nome}</strong><br>
+                        R$ ${j.valor} (Max Desc: ${j.desc}%)
+                    </div>
+                    <button style="width:auto; background:red" onclick="excluirJoia(${j.id})">❌</button>
+                </div>
+            `;
+        });
+    }
+
+    function excluirJoia(id) {
+        joias = joias.filter(j => j.id != id);
+        localStorage.setItem('magold_joias', JSON.stringify(joias));
+        renderJoias();
+    }
+
+    function limparTudo() {
+        if(confirm("Tem certeza que deseja apagar todos os dados?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    // Inicialização
+    renderClientes();
+    renderJoias();
+    updateClock();
+</script>
+
+</body>
+</html>
